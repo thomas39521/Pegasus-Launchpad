@@ -22,7 +22,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
         <img src="/assets/pegasus-logo.png" alt="Pegasus Launchpad" />
         <span><b>PEGASUS</b><small>LAUNCHPAD</small></span>
       </Link>
-      <nav className="desktop-nav">
+      <nav className="desktop-nav nav-pill">
         {nav.map(([name,href]) => <Link key={name} className={active===name?'active':''} href={href}><i>{icons[name]}</i>{name}</Link>)}
       </nav>
       <div className="nav-actions">

@@ -1,1 +1,30 @@
-import Shell from '../../components/Shell'; export default function Leaderboard(){const rows=[['Pegasus','+$842K','+24.8%'],['Shiba Dream','+$721K','+32.1%'],['DragonRise','+$632K','+18.9%'],['Pengi','+$421K','+12.3%']];return <Shell><main className="subpage"><div className="subhero compact"><span className="section-kicker">THE MARKET PULSE</span><h1>Top <span>Launches</span></h1><p>Rank projects by volume, momentum and community activity.</p></div><section className="leaderboard">{rows.map((r,i)=><div className="rank" key={r[0]}><b>#{i+1}</b><img src="/assets/pegasus-logo.png"/><div><strong>{r[0]}</strong><span>Active launch</span></div><em>{r[1]}</em><strong className="gain">{r[2]}</strong><button className="view">View →</button></div>)}</section></main></Shell>}
+import Link from 'next/link';
+import Shell from '../../components/Shell';
+import TokenArtwork from '../../components/TokenArtwork';
+import { tokens } from '../../lib/tokens';
+
+export default function Leaderboard() {
+  return (
+    <Shell>
+      <main className="subpage">
+        <div className="subhero compact">
+          <span className="section-kicker">THE MARKET PULSE</span>
+          <h1>Top <span>Launches</span></h1>
+          <p>Rank projects by volume, momentum and community activity.</p>
+        </div>
+        <section className="leaderboard">
+          {tokens.map((token, index) => (
+            <div className="rank" key={token.symbol}>
+              <b>#{index + 1}</b>
+              <TokenArtwork src={token.image} alt={`${token.name} token artwork`} className="token-artwork--avatar" />
+              <div><strong>{token.name}</strong><span>Active launch</span></div>
+              <em>+{token.volume}</em>
+              <strong className="gain">{token.change}</strong>
+              <Link className="view" href={`/token/${token.symbol.toLowerCase()}`}>View →</Link>
+            </div>
+          ))}
+        </section>
+      </main>
+    </Shell>
+  );
+}

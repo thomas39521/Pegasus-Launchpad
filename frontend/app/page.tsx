@@ -1,37 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
 import Shell from '../components/Shell';
-
-const tokens = [
- {name:'Pegasus',symbol:'PEG',price:'$0.002481',change:'+24.8%',progress:74,raised:'$74.2K',target:'$100K',market:'$2.48M',volume:'$842K',holders:'4,821',image:'/assets/token-art/pegasus.png',badge:'Live',tone:'green'},
- {name:'Shiba Dream',symbol:'SHIBD',price:'$0.001842',change:'+32.1%',progress:68,raised:'$68.4K',target:'$100K',market:'$1.84M',volume:'$721K',holders:'3,920',image:'/assets/token-art/shiba.png',badge:'Trending',tone:'orange'},
- {name:'DragonRise',symbol:'DRGN',price:'$0.012763',change:'+18.9%',progress:56,raised:'$56.3K',target:'$100K',market:'$3.12M',volume:'$632K',holders:'5,120',image:'/assets/token-art/dragon.png',badge:'New',tone:'gold'},
- {name:'Pengu',symbol:'PENGU',price:'$0.004271',change:'+12.3%',progress:82,raised:'$82.1K',target:'$100K',market:'$1.27M',volume:'$421K',holders:'2,771',image:'/assets/token-art/pengu.png',badge:'Trending',tone:'orange'}
-];
-
-function TokenCard({t}:{t:any}) { return <article className="token-card">
-  <div className="token-art">
-    <img className="token-art-image" src={t.image} alt={`${t.name} token artwork`} />
-    <div className="token-art-vignette" />
-    <span className={`badge ${t.tone}`}>{t.tone==='green'?'✦':t.tone==='orange'?'🔥':'✦'} {t.badge}</span>
-    <div className="art-label"><span>{t.symbol}</span><small>{t.name} Token</small></div>
-  </div>
-  <div className="token-body">
-    <div className="token-title"><div><h3>{t.name}</h3><p>{t.name} Token · <b>{t.symbol}</b></p></div><strong>{t.change}</strong></div>
-    <div className="price">{t.price}</div>
-    <div className="progress-head"><span>Graduation</span><b>{t.progress}%</b></div>
-    <div className="progress"><span style={{width:`${t.progress}%`}}/></div>
-    <div className="raised"><span>{t.raised} / {t.target}</span><b>{t.progress}%</b></div>
-    <div className="metrics"><div><b>{t.market}</b><span>Market Cap</span></div><div><b>{t.volume}</b><span>Volume</span></div><div><b>{t.holders}</b><span>Holders</span></div></div>
-    <Link className="view" href={`/token/${t.symbol.toLowerCase()}`}>View Token <span>→</span></Link>
-  </div>
-</article> }
+import TokenCard from '../components/TokenCard';
+import { tokens } from '../lib/tokens';
 
 export default function Home() {
- const [query,setQuery]=useState('');
- const filtered=useMemo(()=>tokens.filter(t=>(t.name+t.symbol).toLowerCase().includes(query.toLowerCase())),[query]);
  return <Shell><main id="home">
    <section className="hero">
      <div className="hero-bg"/><div className="hero-overlay"/>
@@ -40,13 +14,19 @@ export default function Home() {
        <h1>Launch the Next<br/><span>Great Token</span></h1>
        <p>Discover · Create · Trade · Graduate</p>
        <div className="hero-actions"><Link className="primary" href="/explore">🚀 Explore Launches <span>→</span></Link><Link className="secondary" href="/create">＋ Create Token</Link></div>
-       <div className="stats"><div><b>12,482</b><span>Total Launches</span></div><div><b>248.7K</b><span>Total Users</span></div><div><b>$892M</b><span>Total Volume</span></div><div><b>3,892</b><span>Graduated Tokens</span></div><div><b>1,203</b><span>Active Projects</span></div></div>
+     </div>
+     <div className="stats">
+       <div><span className="stat-icon">▥</span><p><small>Total Launches</small><b>12,482</b></p></div>
+       <div><span className="stat-icon">👥</span><p><small>Total Users</small><b>248.7K</b></p></div>
+       <div><span className="stat-icon">◇</span><p><small>Total Volume</small><b>$892M</b></p></div>
+       <div><span className="stat-icon">🚀</span><p><small>Graduated Tokens</small><b>3,892</b></p></div>
+       <div><span className="stat-icon">★</span><p><small>Active Projects</small><b>1,203</b></p></div>
      </div>
    </section>
 
    <section className="trending" id="trending">
-     <div className="section-head"><div><span className="section-kicker">🔥 DISCOVER WHAT'S MOVING</span><h2>Trending Tokens</h2></div><div className="tools"><label>⌕<input placeholder="Search tokens" value={query} onChange={e=>setQuery(e.target.value)}/></label><Link href="/explore">View All →</Link></div></div>
-     <div className="grid">{filtered.map(t=><TokenCard t={t} key={t.symbol}/>)}</div>
+     <div className="section-head"><div><h2>🔥 Trending Tokens</h2></div><div className="tools"><Link href="/explore">View All →</Link></div></div>
+     <div className="grid">{tokens.map(token=><TokenCard token={token} key={token.symbol}/>)}</div>
    </section>
 
    <section className="feature-grid">

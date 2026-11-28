@@ -1,4 +1,35 @@
 'use client';
-import {useState} from 'react'; import Link from 'next/link'; import Shell from '../../components/Shell';
-const items=['Pegasus','Shiba Dream','DragonRise','Pengi','Aurora','Nova'];
-export default function Explore(){const[q,setQ]=useState('');const list=items.filter(x=>x.toLowerCase().includes(q.toLowerCase()));return <Shell><main className="subpage"><div className="subhero"><span className="section-kicker">DISCOVER THE NEXT WAVE</span><h1>Explore <span>Tokens</span></h1><p>Find launches, compare momentum and enter before graduation.</p><label className="bigsearch">⌕<input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by token name or symbol..."/></label></div><div className="chiprow"><button className="chip active">Trending</button><button className="chip">Newest</button><button className="chip">Near Graduation</button><button className="chip">Graduated</button></div><div className="grid">{list.map((n,i)=><article className="token-card" key={n}><div className="token-art" style={{backgroundImage:`linear-gradient(180deg,rgba(8,5,31,.05),rgba(8,5,31,.7)),url(/assets/${i%2?'pegasus-logo':'pegasus-home'}.png)`}}><span className="badge green">✦ Live</span></div><div className="token-body"><div className="token-title"><div><h3>{n}</h3><p>{n} Token · <b>{n.slice(0,4).toUpperCase()}</b></p></div><strong>+{12+i*4}.8%</strong></div><div className="price">$0.00{i+2}481</div><div className="progress-head"><span>Graduation</span><b>{54+i*6}%</b></div><div className="progress"><span style={{width:`${54+i*6}%`}}/></div><div className="raised"><span>$74.2K / $100K</span><b>{54+i*6}%</b></div><Link className="view" href="/token/pegasus">View Token →</Link></div></article>)}</div></main></Shell>}
+
+import { useState } from 'react';
+import Shell from '../../components/Shell';
+import TokenCard from '../../components/TokenCard';
+import { tokens } from '../../lib/tokens';
+
+export default function Explore() {
+  const [query, setQuery] = useState('');
+  const filteredTokens = tokens.filter(token =>
+    `${token.name} ${token.symbol}`.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <Shell>
+      <main className="subpage">
+        <div className="subhero">
+          <span className="section-kicker">DISCOVER THE NEXT WAVE</span>
+          <h1>Explore <span>Tokens</span></h1>
+          <p>Find launches, compare momentum and enter before graduation.</p>
+          <label className="bigsearch">⌕<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by token name or symbol..." /></label>
+        </div>
+        <div className="chiprow">
+          <button className="chip active">Trending</button>
+          <button className="chip">Newest</button>
+          <button className="chip">Near Graduation</button>
+          <button className="chip">Graduated</button>
+        </div>
+        <div className="grid">
+          {filteredTokens.map(token => <TokenCard token={token} key={token.symbol} />)}
+        </div>
+      </main>
+    </Shell>
+  );
+}
