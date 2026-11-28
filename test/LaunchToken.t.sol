@@ -156,12 +156,34 @@ contract LaunchTokenTest is Test {
             BPS
         );
 
-        (
-            uint256 creatorAmount,
-            uint256 treasuryAmount,
-            uint256 liquidityAmount,
-            uint256 burnAmount
-        ) = token.calculateDistribution(taxAmount);
+        // Calculate the distribution using the token's configured shares.
+        // The current LaunchToken exposes the share values, not
+        // a public calculateDistribution() function.
+        uint256 creatorAmount = Math.mulDiv(
+            taxAmount,
+            token.creatorShareBps(),
+            BPS
+        );
+
+        uint256 treasuryAmount = Math.mulDiv(
+            taxAmount,
+            token.treasuryShareBps(),
+            BPS
+        );
+
+        uint256 liquidityAmount = Math.mulDiv(
+            taxAmount,
+            token.liquidityShareBps(),
+            BPS
+        );
+
+        // Assign any rounding remainder to the burn allocation,
+        // matching LaunchToken._transferWithTax().
+        uint256 burnAmount =
+            taxAmount -
+            creatorAmount -
+            treasuryAmount -
+            liquidityAmount;
 
         uint256 creatorBefore = token.balanceOf(creator);
         uint256 treasuryBefore = token.balanceOf(treasury);

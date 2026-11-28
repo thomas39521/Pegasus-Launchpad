@@ -1,0 +1,1 @@
+{"abi":[{"type":"function","name":"registerTradingVenue","inputs":[{"name":"venue","type":"address","internalType":"address"}],"outputs":[],"stateMutability":"nonpayable"}],"id":43}

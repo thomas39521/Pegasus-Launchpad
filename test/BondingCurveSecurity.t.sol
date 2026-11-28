@@ -9,6 +9,9 @@ import {MockUSDC} from "../src/mocks/MockUSDC.sol";
 import {LaunchToken} from "../src/LaunchToken.sol";
 import {BondingCurve} from "../src/BondingCurve.sol";
 import {LiquidityManager} from "../src/LiquidityManager.sol";
+import {MockV2Factory} from "../src/mocks/MockV2Factory.sol";
+import {MockV2Router} from "../src/mocks/MockV2Router.sol";
+import {LPTokenLocker} from "../src/LPTokenLocker.sol";
 
 contract BondingCurveSecurityTest is Test {
     uint256 internal constant BPS = 10_000;
@@ -32,11 +35,29 @@ contract BondingCurveSecurityTest is Test {
     LaunchToken internal saleToken;
     BondingCurve internal curve;
     LiquidityManager internal liquidityManager;
+    MockV2Factory internal dexFactory;
+    MockV2Router internal router;
+    LPTokenLocker internal lpLocker;
 
     function setUp() public {
         paymentToken = new MockUSDC();
 
         liquidityManager = new LiquidityManager();
+
+        dexFactory = new MockV2Factory();
+        router = new MockV2Router(address(dexFactory), address(0));
+        dexFactory.setRouter(address(router));
+        lpLocker = new LPTokenLocker();
+
+        liquidityManager.configureDex(
+            address(router),
+            address(dexFactory),
+            address(lpLocker),
+            100, // 1% slippage tolerance
+            30 days,
+            address(0xBEEF),
+            false // lock LP tokens
+        );
 
         saleToken = new LaunchToken(
             "Pegasus Project",
@@ -61,10 +82,14 @@ contract BondingCurveSecurityTest is Test {
             GRADUATION_TARGET
         );
 
+        // Configure the LiquidityManager on both contracts.
         curve.setLiquidityManager(address(liquidityManager));
-
+        saleToken.setLiquidityManager(address(liquidityManager));
+        saleToken.setGraduationController(address(curve));
+        
+        // Configure the bonding curve as the initial trading venue.
         saleToken.setTradingVenue(address(curve), true);
-
+        
         // Initial creator -> test contract -> curve funding is tax-free.
         saleToken.setTaxFreeTransfer(
             creator,
@@ -463,16 +488,21 @@ contract BondingCurveSecurityTest is Test {
         assertEq(tokenAmount, expectedTokenAmount);
         assertEq(paymentAmount, expectedPaymentAmount);
 
-        assertEq(
-            saleToken.balanceOf(address(liquidityManager)),
-            expectedTokenAmount
+        address pair = dexFactory.getPair(
+            address(saleToken),
+            address(paymentToken)
         );
+        assertTrue(pair != address(0));
 
-        assertEq(
-            paymentToken.balanceOf(address(liquidityManager)),
-            expectedPaymentAmount
-        );
+        // Reserves are now deposited into the DEX pair, not left in the manager.
+        assertEq(saleToken.balanceOf(pair), expectedTokenAmount);
+        assertEq(paymentToken.balanceOf(pair), expectedPaymentAmount);
 
+        LiquidityManager.Migration memory migration =
+            liquidityManager.getMigration(address(curve));
+        assertTrue(migration.completed);
+        assertEq(migration.pair, pair);
+        assertGt(migration.lpTokenAmount, 0);
         assertTrue(curve.reservesMigrated());
     }
 

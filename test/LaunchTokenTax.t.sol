@@ -364,9 +364,7 @@ contract LaunchTokenTaxTest is Test {
             uint256 expectedTreasury,
             uint256 expectedLiquidity,
             uint256 expectedBurn
-        ) = token.calculateDistribution(
-            taxAmount
-        );
+        ) = _calculateDistribution(taxAmount);
 
         uint256 creatorBefore =
             token.balanceOf(creator);
@@ -491,9 +489,7 @@ contract LaunchTokenTaxTest is Test {
             uint256 expectedTreasury,
             uint256 expectedLiquidity,
             uint256 expectedBurn
-        ) = token.calculateDistribution(
-            taxAmount
-        );
+        ) = _calculateDistribution(taxAmount);
 
         uint256 creatorBefore =
             token.balanceOf(creator);
@@ -785,9 +781,7 @@ contract LaunchTokenTaxTest is Test {
             uint256 treasuryAmount,
             uint256 liquidityAmount,
             uint256 burnAmount
-        ) = token.calculateDistribution(
-            taxAmount
-        );
+        ) = _calculateDistribution(taxAmount);
 
         assertEq(
             creatorAmount +
@@ -978,6 +972,40 @@ contract LaunchTokenTaxTest is Test {
             address(0),
             true
         );
+    }
+
+    // =============================================================
+    //                    TEST DISTRIBUTION HELPER
+    // =============================================================
+
+    /// @dev Mirrors LaunchToken's distribution rounding:
+    ///      the remainder after the first three allocations goes to burn.
+    function _calculateDistribution(
+        uint256 taxAmount
+    )
+        internal
+        view
+        returns (
+            uint256 creatorAmount,
+            uint256 treasuryAmount,
+            uint256 liquidityAmount,
+            uint256 burnAmount
+        )
+    {
+        creatorAmount =
+            taxAmount * token.creatorShareBps() / 10_000;
+
+        treasuryAmount =
+            taxAmount * token.treasuryShareBps() / 10_000;
+
+        liquidityAmount =
+            taxAmount * token.liquidityShareBps() / 10_000;
+
+        burnAmount =
+            taxAmount -
+            creatorAmount -
+            treasuryAmount -
+            liquidityAmount;
     }
 
     // =============================================================

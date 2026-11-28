@@ -315,10 +315,12 @@ contract LaunchpadFactory is ReentrancyGuard {
         ProjectConfig calldata config,
         address creator
     ) private {
-        // Configure liquidity manager.
+        // Configure liquidity manager and graduation controller.
         BondingCurve curve = BondingCurve(curveAddress);
 
         curve.setLiquidityManager(config.liquidityManager);
+        token.setGraduationController(curveAddress);
+        token.setLiquidityManager(config.liquidityManager);
 
         // Register bonding curve as a trading venue.
         token.setTradingVenue(curveAddress, true);
