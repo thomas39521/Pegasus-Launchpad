@@ -138,6 +138,7 @@ contract LaunchToken is ERC20 {
 
     function setImageURI(string calldata imageURI_) external {
         if (msg.sender != factory || !factoryConfigurationEnabled) revert NotConfigurator();
+        if (bytes(imageURI).length != 0) revert ImageURIAlreadySet();
         bytes memory uriBytes = bytes(imageURI_);
         if (uriBytes.length <= 7 || uriBytes.length > 128) revert InvalidImageURI();
         if (
@@ -149,7 +150,6 @@ contract LaunchToken is ERC20 {
             uriBytes[5] != 0x2f ||
             uriBytes[6] != 0x2f
         ) revert InvalidImageURI();
-        if (bytes(imageURI).length != 0) revert ImageURIAlreadySet();
         imageURI = imageURI_;
     }
 

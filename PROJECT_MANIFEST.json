@@ -1,0 +1,412 @@
+{
+  "description": "Pegasus Launchpad current-project enhancement build",
+  "generatedFrom": "user supplied shared.zip",
+  "fileCount": 101,
+  "sourceBytes": 8853269,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 196
+    },
+    {
+      "path": "README.md",
+      "bytes": 1600
+    },
+    {
+      "path": "backend/.env.example",
+      "bytes": 373
+    },
+    {
+      "path": "backend/README.md",
+      "bytes": 556
+    },
+    {
+      "path": "backend/package.json",
+      "bytes": 789
+    },
+    {
+      "path": "backend/prisma/schema.prisma",
+      "bytes": 2022
+    },
+    {
+      "path": "backend/src/abi.ts",
+      "bytes": 2220
+    },
+    {
+      "path": "backend/src/config.ts",
+      "bytes": 666
+    },
+    {
+      "path": "backend/src/db.ts",
+      "bytes": 89
+    },
+    {
+      "path": "backend/src/indexer.ts",
+      "bytes": 8373
+    },
+    {
+      "path": "backend/src/server.ts",
+      "bytes": 3749
+    },
+    {
+      "path": "backend/tsconfig.json",
+      "bytes": 189
+    },
+    {
+      "path": "contracts/README.md",
+      "bytes": 477
+    },
+    {
+      "path": "contracts/foundry.toml",
+      "bytes": 254
+    },
+    {
+      "path": "contracts/script/Deploy.s.sol",
+      "bytes": 477
+    },
+    {
+      "path": "contracts/src/Allocation.sol",
+      "bytes": 7723
+    },
+    {
+      "path": "contracts/src/AllocationManager.sol",
+      "bytes": 5384
+    },
+    {
+      "path": "contracts/src/BondingCurve.sol",
+      "bytes": 16698
+    },
+    {
+      "path": "contracts/src/GraduationManager.sol",
+      "bytes": 5390
+    },
+    {
+      "path": "contracts/src/LPTokenLocker.sol",
+      "bytes": 6067
+    },
+    {
+      "path": "contracts/src/LaunchToken.sol",
+      "bytes": 12539
+    },
+    {
+      "path": "contracts/src/LaunchpadFactory.sol",
+      "bytes": 16327
+    },
+    {
+      "path": "contracts/src/LiquidityLocker.sol",
+      "bytes": 4273
+    },
+    {
+      "path": "contracts/src/LiquidityManager.sol",
+      "bytes": 16565
+    },
+    {
+      "path": "contracts/src/Sale.sol",
+      "bytes": 10655
+    },
+    {
+      "path": "contracts/src/TokenPolicy.sol",
+      "bytes": 834
+    },
+    {
+      "path": "contracts/src/TokenSale.sol",
+      "bytes": 18418
+    },
+    {
+      "path": "contracts/src/Treasury.sol",
+      "bytes": 7044
+    },
+    {
+      "path": "contracts/src/Vesting.sol",
+      "bytes": 10261
+    },
+    {
+      "path": "contracts/src/interfaces/IDexLiquidityAdapter.sol",
+      "bytes": 487
+    },
+    {
+      "path": "contracts/src/interfaces/IUniswapV2.sol",
+      "bytes": 1659
+    },
+    {
+      "path": "contracts/src/mocks/MockLPToken.sol",
+      "bytes": 576
+    },
+    {
+      "path": "contracts/src/mocks/MockUSDC.sol",
+      "bytes": 639
+    },
+    {
+      "path": "contracts/src/mocks/MockV2Factory.sol",
+      "bytes": 1331
+    },
+    {
+      "path": "contracts/src/mocks/MockV2Pair.sol",
+      "bytes": 2612
+    },
+    {
+      "path": "contracts/src/mocks/MockV2Router.sol",
+      "bytes": 2834
+    },
+    {
+      "path": "contracts/test/Allocation.t.sol",
+      "bytes": 7548
+    },
+    {
+      "path": "contracts/test/AllocationManager.t.sol",
+      "bytes": 8967
+    },
+    {
+      "path": "contracts/test/BondingCurve.t.sol",
+      "bytes": 9840
+    },
+    {
+      "path": "contracts/test/BondingCurveAccounting.t.sol",
+      "bytes": 12584
+    },
+    {
+      "path": "contracts/test/BondingCurveInvariant.t.sol",
+      "bytes": 7200
+    },
+    {
+      "path": "contracts/test/BondingCurveLaunchTokenIntegration.t.sol",
+      "bytes": 32030
+    },
+    {
+      "path": "contracts/test/BondingCurveLifecycle.t.sol",
+      "bytes": 12511
+    },
+    {
+      "path": "contracts/test/BondingCurveSecurity.t.sol",
+      "bytes": 15332
+    },
+    {
+      "path": "contracts/test/GraduationManager.t.sol",
+      "bytes": 7358
+    },
+    {
+      "path": "contracts/test/GraduationMigrationIntegration.t.sol",
+      "bytes": 7274
+    },
+    {
+      "path": "contracts/test/LaunchToken.t.sol",
+      "bytes": 10512
+    },
+    {
+      "path": "contracts/test/LaunchTokenTax.t.sol",
+      "bytes": 21595
+    },
+    {
+      "path": "contracts/test/LaunchpadFactory.t.sol",
+      "bytes": 9482
+    },
+    {
+      "path": "contracts/test/LaunchpadIntegration.t.sol",
+      "bytes": 10519
+    },
+    {
+      "path": "contracts/test/LiquidityLocker.t.sol",
+      "bytes": 4171
+    },
+    {
+      "path": "contracts/test/LiquidityManager.t.sol",
+      "bytes": 8659
+    },
+    {
+      "path": "contracts/test/MockUSDC.t.sol",
+      "bytes": 2454
+    },
+    {
+      "path": "contracts/test/Sale.t.sol",
+      "bytes": 9654
+    },
+    {
+      "path": "contracts/test/TokenPolicy.t.sol",
+      "bytes": 374
+    },
+    {
+      "path": "contracts/test/TokenSale.t.sol",
+      "bytes": 21395
+    },
+    {
+      "path": "contracts/test/Treasury.t.sol",
+      "bytes": 6715
+    },
+    {
+      "path": "contracts/test/Vesting.t.sol",
+      "bytes": 7557
+    },
+    {
+      "path": "contracts/test/actors/LiquidityManagerActor.sol",
+      "bytes": 1030
+    },
+    {
+      "path": "contracts/test/handlers/BondingCurveFactory.sol",
+      "bytes": 497
+    },
+    {
+      "path": "contracts/test/handlers/BondingCurveHandler.sol",
+      "bytes": 7841
+    },
+    {
+      "path": "contracts/test/handlers/LifecycleActor.sol",
+      "bytes": 343
+    },
+    {
+      "path": "contracts/test/handlers/OwnerActor.sol",
+      "bytes": 337
+    },
+    {
+      "path": "contracts/test/mocks/MockDexLiquidityAdapter.sol",
+      "bytes": 3484
+    },
+    {
+      "path": "deployments/sepolia.json",
+      "bytes": 72
+    },
+    {
+      "path": "frontend/.env.example",
+      "bytes": 219
+    },
+    {
+      "path": "frontend/app/api/token-artwork/route.ts",
+      "bytes": 2079
+    },
+    {
+      "path": "frontend/app/create/page.tsx",
+      "bytes": 11448
+    },
+    {
+      "path": "frontend/app/dashboard/page.tsx",
+      "bytes": 1092
+    },
+    {
+      "path": "frontend/app/docs/page.tsx",
+      "bytes": 729
+    },
+    {
+      "path": "frontend/app/explore/page.tsx",
+      "bytes": 1524
+    },
+    {
+      "path": "frontend/app/globals.css",
+      "bytes": 43130
+    },
+    {
+      "path": "frontend/app/layout.tsx",
+      "bytes": 416
+    },
+    {
+      "path": "frontend/app/leaderboard/page.tsx",
+      "bytes": 1442
+    },
+    {
+      "path": "frontend/app/page.tsx",
+      "bytes": 3498
+    },
+    {
+      "path": "frontend/app/portfolio/page.tsx",
+      "bytes": 2017
+    },
+    {
+      "path": "frontend/app/presales/page.tsx",
+      "bytes": 914
+    },
+    {
+      "path": "frontend/app/settings/page.tsx",
+      "bytes": 2153
+    },
+    {
+      "path": "frontend/app/token/[symbol]/page.tsx",
+      "bytes": 5907
+    },
+    {
+      "path": "frontend/app/token/pegasus/page.tsx",
+      "bytes": 1618
+    },
+    {
+      "path": "frontend/app/vesting/page.tsx",
+      "bytes": 684
+    },
+    {
+      "path": "frontend/components/Providers.tsx",
+      "bytes": 512
+    },
+    {
+      "path": "frontend/components/Shell.tsx",
+      "bytes": 3355
+    },
+    {
+      "path": "frontend/components/TokenArtwork.tsx",
+      "bytes": 304
+    },
+    {
+      "path": "frontend/components/TokenCard.tsx",
+      "bytes": 1770
+    },
+    {
+      "path": "frontend/lib/api.ts",
+      "bytes": 698
+    },
+    {
+      "path": "frontend/lib/contracts.ts",
+      "bytes": 6293
+    },
+    {
+      "path": "frontend/lib/project.ts",
+      "bytes": 794
+    },
+    {
+      "path": "frontend/lib/tokens.ts",
+      "bytes": 1805
+    },
+    {
+      "path": "frontend/next-env.d.ts",
+      "bytes": 81
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 513
+    },
+    {
+      "path": "frontend/public/assets/pegasus-home.png",
+      "bytes": 2526590
+    },
+    {
+      "path": "frontend/public/assets/pegasus-logo.png",
+      "bytes": 2658230
+    },
+    {
+      "path": "frontend/public/assets/pegasus-world.png",
+      "bytes": 2915672
+    },
+    {
+      "path": "frontend/public/assets/token-art/dragon.png",
+      "bytes": 64143
+    },
+    {
+      "path": "frontend/public/assets/token-art/pegasus.png",
+      "bytes": 62297
+    },
+    {
+      "path": "frontend/public/assets/token-art/pengu.png",
+      "bytes": 56828
+    },
+    {
+      "path": "frontend/public/assets/token-art/shiba.png",
+      "bytes": 55697
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "bytes": 608
+    },
+    {
+      "path": "package.json",
+      "bytes": 439
+    },
+    {
+      "path": "vercel.json",
+      "bytes": 89
+    }
+  ]
+}
