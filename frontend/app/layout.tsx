@@ -1,5 +1,11 @@
 import './globals.css';
-import { AppShell } from '@/components/AppShell';
+import type { Metadata } from 'next';
 
-export const metadata = { title: 'Pegasus Launchpad', description: 'A beautiful token launchpad for the Pegasus ecosystem' };
-export default function RootLayout({children}:{children:React.ReactNode}) { return <html lang="en"><body><AppShell>{children}</AppShell></body></html> }
+export const metadata: Metadata = {
+  title: 'Pegasus Launchpad',
+  description: 'Discover, create, trade and graduate the next great token.'
+};
+
+export default function RootLayout({children}:{children:React.ReactNode}){
+  return <html lang="en"><body>{children}</body></html>;
+}

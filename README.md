@@ -1,37 +1,44 @@
-# Pegasus Launchpad v2
+# Pegasus Launchpad — Premium Fantasy DeFi Edition
 
-A full-stack token launchpad foundation with a polished, animated DeFi frontend, Solidity/Foundry contracts, Express/Prisma backend, and Supabase/Vercel deployment configuration.
+This project is the visual/product version of Pegasus Launchpad built around the approved direction: a **clear, cinematic fantasy world** behind the real interface rather than a screenshot used as the UI.
 
-## Frontend
+## Visual system
+- Custom Pegasus logo artwork in `frontend/public/assets/pegasus-logo.png`
+- Cinematic fantasy background in `frontend/public/assets/pegasus-world.png`
+- Large token-art cards with artwork occupying roughly half of each card
+- Glassmorphism navigation, glowing actions, progress bars and animated hover states
+- Responsive mobile navigation and wallet modal
+- Reduced-motion support
 
-The v2 UI includes:
-- Landing page
-- Explore/search/filter page
-- Animated token cards and token icons
-- Token detail/trading interface
-- Create Token wizard
-- Tokenomics split-bar + allocation sliders
-- Bonding curve configuration + preview
-- Presales
-- Vesting timeline
-- Portfolio
-- Activity
-- Leaderboard
-- Creator dashboard
-- Documentation
+## Frontend pages
+- `/` — cinematic homepage
+- `/explore` — token discovery
+- `/create` — token creation/economics wizard
+- `/token/peg` — token detail/trading experience
+- `/portfolio` — wallet portfolio
+- `/presales` — presales
+- `/vesting` — vesting
+- `/leaderboard` — market rankings
+- `/dashboard` — creator studio
+- `/settings` — permissions, tax policy and post-graduation state
+- `/docs` — documentation hub
 
-The UI is responsive and uses CSS-only animation/interaction patterns so it does not require a UI framework. Wallet/contract wiring remains environment-dependent and must be connected to the deployed contract registry before production use.
+## Run locally
+```bash
+npm install
+npm run dev:frontend
+```
 
-## Stack
+Open `http://localhost:3000`.
 
-- Next.js 15 / React 19
-- Wagmi + Viem
-- Solidity 0.8.24 / Foundry
-- Express / TypeScript
-- Prisma / PostgreSQL
-- Supabase PostgreSQL
-- Vercel frontend deployment
+## Backend
+The Express backend is a development/API foundation with project and activity endpoints. Supabase/Prisma configuration placeholders are included in `backend/.env.example`.
+
+## Contracts
+The included Foundry contracts demonstrate the launchpad factory and the tax-policy/graduation permission model. Replace the demo addresses and extend the contract set with the production deployment registry before mainnet use.
+
+## Deployment
+`vercel.json` is configured for the Next.js frontend. For production, use Supabase PostgreSQL for persistence and a persistent worker/service for a continuous blockchain indexer; do not run an infinite polling loop inside a Vercel serverless function.
 
 ## Important
-
-This package is a development foundation, not a security-audited production protocol. Replace placeholder deployment addresses, configure environment variables, deploy contracts, run database migrations, connect the frontend transaction hooks, and test the complete flow on Sepolia before mainnet use.
+The UI is designed to be immediately viewable with demo data. Wallet writes, real contract addresses, indexer persistence and production authorization must be connected and tested against deployed contracts before real funds are used. This package is not an audited protocol.
