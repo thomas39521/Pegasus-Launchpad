@@ -1,0 +1,5 @@
+import express from "express"; import cors from "cors"; import helmet from "helmet"; import rateLimit from "express-rate-limit";
+import {env} from "./config/env.js"; import {prisma} from "./lib/prisma.js"; import {healthRouter} from "./routes/health.routes.js"; import {projectRouter} from "./routes/project.routes.js"; import {activityRouter} from "./routes/activity.routes.js"; import {notFoundHandler,errorHandler} from "./middleware/error.middleware.js";
+const app=express(); app.disable("x-powered-by"); app.use(helmet()); app.use(cors({origin:env.FRONTEND_URL})); app.use(express.json({limit:"100kb"})); app.use(rateLimit({windowMs:60000,limit:120}));
+app.get("/api/v1",(_req,res)=>res.json({name:"Pegasus Launchpad API",version:"1.0.0"})); app.use("/api/v1/health",healthRouter); app.use("/api/v1/projects",projectRouter); app.use("/api/v1/activity",activityRouter); app.use(notFoundHandler); app.use(errorHandler);
+const server=app.listen(env.PORT,()=>console.log(`API listening on :${env.PORT}`)); const shutdown=()=>server.close(async()=>{await prisma.$disconnect();process.exit(0)}); process.on("SIGINT",shutdown);process.on("SIGTERM",shutdown);

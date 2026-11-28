@@ -1,0 +1,1 @@
+export function Progress({value,label,sub}:{value:number;label?:string;sub?:string}){return <div className="progressWrap">{(label||sub)&&<div className="progressMeta"><span>{label}</span><span>{sub}</span></div>}<div className="progress"><span style={{width:`${Math.min(100,Math.max(0,value))}%`}}/></div></div>}

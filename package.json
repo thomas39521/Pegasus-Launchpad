@@ -1,0 +1,8 @@
+{
+  "name":"pegasus-launchpad",
+  "private":true,
+  "version":"1.0.0",
+  "workspaces":["backend","frontend"],
+  "scripts":{"build":"npm run build --workspaces --if-present","dev:backend":"npm run dev --workspace=backend","dev:frontend":"npm run dev --workspace=frontend","test":"npm run test --workspaces --if-present"},
+  "engines":{"node":">=20"}
+}
