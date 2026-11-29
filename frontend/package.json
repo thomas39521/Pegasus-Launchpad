@@ -5,15 +5,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "lint": "next lint"
   },
   "dependencies": {
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "viem": "^2.58.6",
+    "lucide-react": "^1.83.0",
+    "viem": "^2.58.8",
     "wagmi": "^3.7.11",
-    "@tanstack/react-query": "^5.90.11"
+    "@tanstack/react-query": "^5.90.10"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",

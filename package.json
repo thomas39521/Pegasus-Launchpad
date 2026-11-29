@@ -1,18 +1,7 @@
 {
-  "name": "pegasus-launchpad-premium",
-  "private": true,
-  "workspaces": [
-    "frontend",
-    "backend"
-  ],
-  "scripts": {
-    "dev": "npm run dev --workspace=frontend",
-    "dev:frontend": "npm run dev --workspace=frontend",
-    "dev:backend": "npm run dev --workspace=backend",
-    "build": "npm run build --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present"
-  },
-  "engines": {
-    "node": ">=20"
-  }
+  "name":"pegasus-launchpad-premium",
+  "private":true,
+  "workspaces":["frontend","backend"],
+  "scripts":{"dev":"npm run dev --workspace=frontend","dev:frontend":"npm run dev --workspace=frontend","dev:backend":"npm run dev --workspace=backend","build":"npm run build --workspaces --if-present","lint":"npm run lint --workspaces --if-present"},
+  "engines":{"node":">=20"}
 }
