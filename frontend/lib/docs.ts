@@ -75,10 +75,10 @@ export const guides: Guide[] = [
         bullets: ['NEXT_PUBLIC_* values are included in browser code. RPC provider credentials in these URLs are public; use domain restrictions and quotas.', 'Do not set the local Anvil NEXT_PUBLIC_RPC_URL on Vercel.', 'Redeploy after changing variables because Next.js embeds NEXT_PUBLIC_* values during the build.'],
       },
       {
-        heading: 'Host one backend per chain',
-        paragraphs: ['The Express API and indexer are long-running processes and must run outside Vercel. Deploy one API and one indexer worker for Sepolia, and a separate API and indexer worker for mainnet. Use separate database instances and set each service to the matching chain, RPC, factory address, and factory deployment block.'],
-        code: 'npm run db:generate --workspace=@pegasus/backend\nnpm run build --workspace=@pegasus/backend\n\n# API service\nnpm run start --workspace=@pegasus/backend\n\n# Persistent indexer service\nnpm run start:indexer --workspace=@pegasus/backend',
-        bullets: ['Sepolia backend: CHAIN_ID=11155111 and Sepolia RPC/factory; mainnet backend: CHAIN_ID=1 and Mainnet RPC/factory.', 'Set each backend FRONTEND_URL to the appropriate comma-separated exact-origin allowlist.', 'Set the matching NEXT_PUBLIC_API_URL for Preview and Production. Check /api/v1/health and /api/v1/ready before testing each deployment.'],
+        heading: 'Deploy the API and indexer separately',
+        paragraphs: ['The Express API can run as a Vercel Function. Create a second Vercel project from this repository with Root Directory set to backend; backend/vercel.json generates Prisma Client and builds the API. Configure Preview and Production with separate chain-matched database, RPC, factory, and FRONTEND_URL values. The continuous polling indexer cannot run as a Vercel Function; host it as an always-on worker outside Vercel, with one worker per chain/database.'],
+        code: '# Backend Vercel project environment\nDATABASE_URL=<pooled-postgres-url>\nDIRECT_URL=<direct-postgres-url>\nCHAIN_ID=11155111\nRPC_URL=<sepolia-rpc>\nFACTORY_ADDRESS=<sepolia-factory>\nFRONTEND_URL=<exact-frontend-origin>\n\n# External persistent worker\nnpm run start:indexer --workspace=@pegasus/backend',
+        bullets: ['Use the backend Vercel deployment URL ending in /api/v1 as the frontend NEXT_PUBLIC_API_URL.', 'Set Preview to Sepolia and Production to Mainnet in both Vercel projects; do not mix chain IDs or contract addresses.', 'The external indexer must use the same chain, factory, and database as the corresponding API environment. Check /api/v1/health and /api/v1/ready after deployment.'],
       },
       {
         heading: 'Artwork upload caution',

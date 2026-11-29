@@ -45,7 +45,7 @@ The create page accepts PNG, JPG, and WebP images up to 5 MB; 512 × 512 is reco
 The upload endpoint has no wallet authentication or durable rate limiting. Do not configure a Pinata JWT on an unrestricted public deployment until those protections are added. The image bytes remain on IPFS; only their URI is stored by the contract.
 
 ## Vercel deployment
-Keep Anvil configuration in local `frontend/.env.local`. Use **Sepolia for Vercel Preview** and **Ethereum Mainnet for Vercel Production**. Set Vercel's Root Directory to `frontend`; [`frontend/vercel.json`](./frontend/vercel.json) selects Next.js and builds the app with `npm run build`. The repository-root [`vercel.json`](./vercel.json) remains available if you instead configure the repository root as the Vercel Root Directory.
+Keep Anvil configuration in local `frontend/.env.local`. Use **Sepolia for Vercel Preview** and **Ethereum Mainnet for Vercel Production**. Create a frontend Vercel project with Root Directory `frontend` and a backend API Vercel project with Root Directory `backend`. Set the frontend Build Command to `npm run build` and Output Directory to `.next`; both frontend and repository-root Vercel configs use these settings for the frontend project.
 
 Set Preview variables to the Sepolia deployment:
 
@@ -69,7 +69,7 @@ NEXT_PUBLIC_API_URL=https://<mainnet-api-host>/api/v1
 
 `NEXT_PUBLIC_*` values are shipped to browsers. Use public RPC URLs with provider-key domain restrictions and quotas. Do not set the local `NEXT_PUBLIC_RPC_URL` on Vercel. Next.js reads these values at build time, so redeploy after changing them. Make sure Vercel Preview has only Sepolia values and Production has only mainnet values.
 
-The Express API, PostgreSQL database, and persistent indexer workers must run on an external host. Deploy a separate API and one indexer worker for each chain, configure each with its own chain, RPC, factory deployment block, and preferably its own database. Set `FRONTEND_URL` to the exact Vercel origins for that environment. See [backend/README.md](./backend/README.md) and the in-app `/docs/vercel-deployment` guide for details.
+The Express API can run on Vercel as a serverless function; configure its Preview and Production environments with their matching database, chain, RPC, factory, and frontend origin. The persistent indexer worker must run on an always-on external host, with one worker and database per chain. Vercel functions cannot run the existing continuous polling worker. See [backend/README.md](./backend/README.md) and the in-app `/docs/vercel-deployment` guide for setup details.
 
 `contracts/script/DeployLaunchpad.s.sol` deploys test-only MockUSDC and a factory on Anvil or Sepolia. `contracts/script/DeployMainnetFactory.s.sol` deploys only a factory on chain ID 1 using an existing ERC-20 payment token. Do not use MockUSDC on mainnet. Mainnet transaction support is opt-in through Vercel Production variables; this unaudited project is not ready for real funds until it receives independent security review and production hardening.
 

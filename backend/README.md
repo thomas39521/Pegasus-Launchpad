@@ -20,10 +20,12 @@ The backend is a read-only API and a separate EVM event indexer. Wallet-signed c
    npm run dev:indexer --workspace=@pegasus/backend
    ```
 
-The API listens on `PORT` (default `4000`). The indexer persists a block checkpoint and scans confirmed blocks in bounded, idempotent ranges. Run one indexer worker per chain/database. For Vercel, host the API and indexer as separate services on an external host with a managed PostgreSQL database; do not run the polling indexer in a serverless function.
+The API listens on `PORT` (default `4000`) locally. It can also be deployed as a Vercel Express function: create a separate Vercel project from this repository with Root Directory `backend`. Vercel detects `src/server.ts`; `backend/vercel.json` generates Prisma Client and builds the TypeScript backend. Configure the database and matching chain values in that Vercel project's Preview and Production environments.
+
+The indexer persists a block checkpoint and scans confirmed blocks in bounded, idempotent ranges. It is a continuous polling worker and must run on an always-on external host; do not run it inside a Vercel function. Run one worker per chain/database.
 For local Anvil (`CHAIN_ID=31337`), confirmation depth defaults to `0` so project state is available immediately. Other chains default to `3`; set `INDEXER_CONFIRMATIONS` to override either default.
 
-For Sepolia, set `CHAIN_ID=11155111`; for Ethereum Mainnet, set `CHAIN_ID=1`. Each deployment needs its own matching `RPC_URL`, `FACTORY_ADDRESS`, and `INDEXER_START_BLOCK`. Build with `npm run db:generate --workspace=@pegasus/backend` and `npm run build --workspace=@pegasus/backend`; start the API with `npm run start --workspace=@pegasus/backend` and the persistent worker with `npm run start:indexer --workspace=@pegasus/backend`. Run a separate API and one indexer worker per chain, preferably with a separate database for each.
+For Sepolia, set `CHAIN_ID=11155111`; for Ethereum Mainnet, set `CHAIN_ID=1`. Each environment needs matching `DATABASE_URL`, `DIRECT_URL`, `RPC_URL`, `FACTORY_ADDRESS`, and `FRONTEND_URL`; the external worker also needs `INDEXER_START_BLOCK`. Use the pooled PostgreSQL URL for `DATABASE_URL` and the direct connection URL for `DIRECT_URL` when your provider supplies both. Set the same chain-specific database and RPC/factory values for the external indexer. The local API and worker commands remain `npm run dev:backend` and `npm run dev:indexer --workspace=@pegasus/backend`.
 
 ## API
 
