@@ -12,6 +12,9 @@ export type LaunchToken = {
   image: string;
   badge: string;
   tone: 'green' | 'orange' | 'gold';
+  imageURI?: string;
+  address?: string;
+  curveAddress?: string;
 };
 
 export const tokens: LaunchToken[] = [
