@@ -59,7 +59,7 @@ export const guides: Guide[] = [
       },
       {
         heading: 'Configure Preview for Sepolia',
-        paragraphs: ['Import the repository as a Vercel project with the repository root as the Root Directory. The root vercel.json selects Next.js and builds the frontend workspace. Set these values in Vercel’s Preview environment, using the Sepolia deployment and a stable HTTPS RPC provider.'],
+        paragraphs: ['Import the repository as a Vercel project and set the Root Directory to frontend. The frontend/vercel.json selects Next.js and runs npm run build from the app directory. Do not set the build command to npm run build --workspace=frontend when the Root Directory is frontend. Set these values in Vercel’s Preview environment, using the Sepolia deployment and a stable HTTPS RPC provider.'],
         code: 'NEXT_PUBLIC_CHAIN_ID=11155111\nNEXT_PUBLIC_SEPOLIA_RPC_URL=https://<your-sepolia-rpc>\nNEXT_PUBLIC_FACTORY_ADDRESS=0x<sepolia-factory>\nNEXT_PUBLIC_PAYMENT_TOKEN_ADDRESS=0x<sepolia-mock-usdc>\nNEXT_PUBLIC_API_URL=https://<sepolia-backend-host>/api/v1',
       },
       {

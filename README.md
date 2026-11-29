@@ -45,7 +45,7 @@ The create page accepts PNG, JPG, and WebP images up to 5 MB; 512 × 512 is reco
 The upload endpoint has no wallet authentication or durable rate limiting. Do not configure a Pinata JWT on an unrestricted public deployment until those protections are added. The image bytes remain on IPFS; only their URI is stored by the contract.
 
 ## Vercel deployment
-Keep Anvil configuration in local `frontend/.env.local`. Use **Sepolia for Vercel Preview** and **Ethereum Mainnet for Vercel Production**. Import the repository into Vercel with the repository root as the Root Directory; [`vercel.json`](./vercel.json) selects Next.js and builds the frontend workspace.
+Keep Anvil configuration in local `frontend/.env.local`. Use **Sepolia for Vercel Preview** and **Ethereum Mainnet for Vercel Production**. Set Vercel's Root Directory to `frontend`; [`frontend/vercel.json`](./frontend/vercel.json) selects Next.js and builds the app with `npm run build`. The repository-root [`vercel.json`](./vercel.json) remains available if you instead configure the repository root as the Vercel Root Directory.
 
 Set Preview variables to the Sepolia deployment:
 
