@@ -24,13 +24,13 @@ export const guides: Guide[] = [
       {
         heading: 'What you need',
         paragraphs: ['Use Node.js 20 or newer, npm, Foundry, a local Anvil node, and a development PostgreSQL database for the backend indexer. Keep all private keys and provider credentials in local environment files.'],
-        bullets: ['The frontend defaults to Sepolia unless NEXT_PUBLIC_CHAIN_ID is set to 31337.', 'The RPC, factory, and payment-token addresses must all belong to the same chain.', 'The connected wallet needs test ETH for gas and the configured payment token for initial liquidity.'],
+        bullets: ['Supported chain IDs are 31337 (Anvil), 11155111 (Sepolia), and 1 (Ethereum Mainnet). The frontend defaults to Sepolia.', 'The RPC, factory, payment-token address, and backend API must all target the same chain.', 'Use test ETH and test payment tokens on Anvil/Sepolia; Mainnet transactions use real ETH and payment tokens.'],
       },
       {
         heading: 'Configure and start the app',
         paragraphs: ['Start Anvil or use your existing local node, then set the frontend values in frontend/.env.local. Configure the API and indexer with the variables listed in backend/README.md, including the same chain ID, RPC URL, and factory address.'],
         code: 'NEXT_PUBLIC_CHAIN_ID=31337\nNEXT_PUBLIC_RPC_URL=http://127.0.0.1:8545\nNEXT_PUBLIC_FACTORY_ADDRESS=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512\nNEXT_PUBLIC_PAYMENT_TOKEN_ADDRESS=0x5FbDB2315678afecb367f032d93F642f64180aa3\n\n# From the repository root, in separate terminals:\nnpm run dev:frontend\nnpm run dev:backend\nnpm run dev:indexer --workspace=@pegasus/backend',
-        callout: 'These addresses are for the existing local Anvil deployment. A fresh Anvil instance has no deployed factory or payment token; redeploy them and update the addresses. The standalone contracts/script/Deploy.s.sol example does not deploy LaunchpadFactory. On chain 31337, the indexer defaults to zero confirmations.',
+        callout: 'These addresses are for the existing local Anvil deployment. A fresh Anvil instance has no deployed factory or payment token; run contracts/script/DeployLaunchpad.s.sol and update the addresses. On chain 31337, the indexer defaults to zero confirmations.',
       },
       {
         heading: 'Connect safely',
@@ -40,10 +40,57 @@ export const guides: Guide[] = [
     ],
   },
   {
+    slug: 'vercel-deployment',
+    title: 'Deploying to Vercel',
+    summary: 'Use Anvil locally, Sepolia on Vercel previews, and Ethereum mainnet only in Production.',
+    status: 'Sepolia Preview / Mainnet Production',
+    sections: [
+      {
+        heading: 'Separate each environment',
+        paragraphs: ['Keep Anvil (chain ID 31337) in frontend/.env.local. Set Vercel Preview to Sepolia (11155111) and Vercel Production to Ethereum Mainnet (1). NEXT_PUBLIC_CHAIN_ID selects the chain at build time, so each Vercel environment must also have its own RPC URL, factory address, payment-token address, and API URL.'],
+        callout: 'Preview deployments must never inherit the mainnet values. Mainnet is opt-in and transactions use real funds.',
+      },
+      {
+        heading: 'Deploy Sepolia contracts',
+        paragraphs: ['Deploy a test payment token and factory to Sepolia before configuring Preview. From contracts/, use the DeployLaunchpad Foundry script with a local Foundry keystore account and a Sepolia RPC URL. It deploys freely mintable MockUSDC and LaunchpadFactory. Record both addresses and the factory deployment block.'],
+        code: 'forge script script/DeployLaunchpad.s.sol:DeployLaunchpad --rpc-url $env:SEPOLIA_RPC_URL --broadcast --account YOUR_FOUNDRY_KEYSTORE',
+        callout: 'MockUSDC and this script are testnet-only. Keep the deployer key in Foundry’s keystore; Vercel only needs public contract addresses and RPC configuration.',
+        bullets: ['The deployer receives the initial MockUSDC supply. Its unrestricted mint function is for funding additional Sepolia test wallets only.', 'Wallets also need Sepolia ETH from a testnet faucet to pay gas.'],
+      },
+      {
+        heading: 'Configure Preview for Sepolia',
+        paragraphs: ['Import the repository as a Vercel project with the repository root as the Root Directory. The root vercel.json selects Next.js and builds the frontend workspace. Set these values in Vercel’s Preview environment, using the Sepolia deployment and a stable HTTPS RPC provider.'],
+        code: 'NEXT_PUBLIC_CHAIN_ID=11155111\nNEXT_PUBLIC_SEPOLIA_RPC_URL=https://<your-sepolia-rpc>\nNEXT_PUBLIC_FACTORY_ADDRESS=0x<sepolia-factory>\nNEXT_PUBLIC_PAYMENT_TOKEN_ADDRESS=0x<sepolia-mock-usdc>\nNEXT_PUBLIC_API_URL=https://<sepolia-backend-host>/api/v1',
+      },
+      {
+        heading: 'Deploy the mainnet factory',
+        paragraphs: ['Only after independent contract review and production-readiness checks, choose a real ERC-20 payment token on Ethereum Mainnet and verify its address from an authoritative source. Then deploy the factory from contracts/ using the chain-1-only script. The payment-token address is supplied locally and must already have contract code.'],
+        code: '$env:MAINNET_RPC_URL = "https://<your-mainnet-rpc>"\n$env:PAYMENT_TOKEN_ADDRESS = "0x<verified-mainnet-payment-token>"\nforge script script/DeployMainnetFactory.s.sol:DeployMainnetFactory --rpc-url $env:MAINNET_RPC_URL --broadcast --account YOUR_FOUNDRY_KEYSTORE',
+        callout: 'Do not use MockUSDC on mainnet. Never put a deployer key in Vercel or source control. The script deploys only the factory; it does not deploy, audit, or configure a payment token.',
+      },
+      {
+        heading: 'Configure Production for mainnet',
+        paragraphs: ['Set these values only in Vercel’s Production environment after the mainnet factory and mainnet backend are ready. Keep Preview variables pointed at Sepolia.'],
+        code: 'NEXT_PUBLIC_CHAIN_ID=1\nNEXT_PUBLIC_MAINNET_RPC_URL=https://<your-mainnet-rpc>\nNEXT_PUBLIC_FACTORY_ADDRESS=0x<mainnet-factory>\nNEXT_PUBLIC_PAYMENT_TOKEN_ADDRESS=0x<verified-mainnet-payment-token>\nNEXT_PUBLIC_API_URL=https://<mainnet-backend-host>/api/v1',
+        bullets: ['NEXT_PUBLIC_* values are included in browser code. RPC provider credentials in these URLs are public; use domain restrictions and quotas.', 'Do not set the local Anvil NEXT_PUBLIC_RPC_URL on Vercel.', 'Redeploy after changing variables because Next.js embeds NEXT_PUBLIC_* values during the build.'],
+      },
+      {
+        heading: 'Host one backend per chain',
+        paragraphs: ['The Express API and indexer are long-running processes and must run outside Vercel. Deploy one API and one indexer worker for Sepolia, and a separate API and indexer worker for mainnet. Use separate database instances and set each service to the matching chain, RPC, factory address, and factory deployment block.'],
+        code: 'npm run db:generate --workspace=@pegasus/backend\nnpm run build --workspace=@pegasus/backend\n\n# API service\nnpm run start --workspace=@pegasus/backend\n\n# Persistent indexer service\nnpm run start:indexer --workspace=@pegasus/backend',
+        bullets: ['Sepolia backend: CHAIN_ID=11155111 and Sepolia RPC/factory; mainnet backend: CHAIN_ID=1 and Mainnet RPC/factory.', 'Set each backend FRONTEND_URL to the appropriate comma-separated exact-origin allowlist.', 'Set the matching NEXT_PUBLIC_API_URL for Preview and Production. Check /api/v1/health and /api/v1/ready before testing each deployment.'],
+      },
+      {
+        heading: 'Artwork upload caution',
+        paragraphs: ['PINATA_JWT belongs in Vercel’s server-side environment variables and must never be exposed as NEXT_PUBLIC_PINATA_JWT. The current upload endpoint has no wallet authentication or durable rate limiting, so do not configure the JWT on a public deployment until those protections are added. For now, supply a real ipfs:// URI from a trusted uploader instead of the local placeholder.'],
+      },
+    ],
+  },
+  {
     slug: 'creating-a-token',
     title: 'Creating a Token',
     summary: 'Set token metadata and economics, then create and initialize a project.',
-    status: 'Anvil wallet flow available',
+    status: 'Wallet flow: Anvil, Sepolia, and Mainnet when configured',
     sections: [
       {
         heading: 'Prepare the token',

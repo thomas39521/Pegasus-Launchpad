@@ -2,10 +2,12 @@ import { defineChain, getAddress, http, isAddress } from 'viem';
 import type { Address } from 'viem';
 import { createConfig } from 'wagmi';
 import { injected } from 'wagmi/connectors';
-import { sepolia } from 'wagmi/chains';
+import { mainnet, sepolia } from 'wagmi/chains';
 
 const configuredChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? sepolia.id);
 const anvilRpcUrl = process.env.NEXT_PUBLIC_RPC_URL || 'http://127.0.0.1:8545';
+const sepoliaRpcUrl = process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || undefined;
+const mainnetRpcUrl = process.env.NEXT_PUBLIC_MAINNET_RPC_URL || undefined;
 const anvilChain = defineChain({
   id: 31337,
   name: 'Anvil Local',
@@ -17,7 +19,18 @@ export const launchpadChain = configuredChainId === 31337
   ? anvilChain
   : configuredChainId === sepolia.id
     ? sepolia
-    : (() => { throw new Error(`Unsupported NEXT_PUBLIC_CHAIN_ID: ${configuredChainId}`); })();
+    : configuredChainId === mainnet.id
+      ? mainnet
+      : (() => { throw new Error(`Unsupported NEXT_PUBLIC_CHAIN_ID: ${configuredChainId}`); })();
+
+const anvilFirstChains = [anvilChain, sepolia, mainnet] as const;
+const sepoliaFirstChains = [sepolia, anvilChain, mainnet] as const;
+const mainnetFirstChains = [mainnet, sepolia, anvilChain] as const;
+const configuredChains = configuredChainId === 31337
+  ? anvilFirstChains
+  : configuredChainId === mainnet.id
+    ? mainnetFirstChains
+    : sepoliaFirstChains;
 
 function readAddress(name: string, value: string | undefined): Address | undefined {
   if (!value) return undefined;
@@ -30,10 +43,11 @@ export const PAYMENT_TOKEN_ADDRESS = readAddress('NEXT_PUBLIC_PAYMENT_TOKEN_ADDR
 
 export const wagmiConfig = createConfig({
   ssr: true,
-  chains: configuredChainId === 31337 ? [anvilChain, sepolia] : [sepolia, anvilChain],
+  chains: configuredChains,
   connectors: [injected()],
   transports: {
-    [sepolia.id]: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || undefined),
+    [mainnet.id]: http(mainnetRpcUrl),
+    [sepolia.id]: http(sepoliaRpcUrl),
     [anvilChain.id]: http(anvilRpcUrl),
   },
 });

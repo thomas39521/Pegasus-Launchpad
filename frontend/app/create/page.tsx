@@ -55,7 +55,7 @@ function getLaunchErrorMessage(error: unknown): string {
 
   const message = error.message.toLowerCase();
   if (message.includes('not been authorized by the user') || message.includes('requested method and/or account')) {
-    return 'Your wallet has not authorized this site to send transactions. Disconnect and reconnect the wallet for localhost:3000, select your funded Anvil account, and approve the connection.';
+    return `Your wallet has not authorized this site to send transactions. Disconnect and reconnect your browser wallet, select an account funded on ${launchpadChain.name}, and approve the connection.`;
   }
   if (message.includes('user rejected') || message.includes('user denied')) {
     return 'The wallet request was rejected. Retry and approve the transaction in your wallet.';

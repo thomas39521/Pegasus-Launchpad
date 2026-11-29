@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const pinataJwt = process.env.PINATA_JWT?.trim();
   if (!pinataJwt) {
     return NextResponse.json(
-      { error: 'IPFS uploads are not configured. Add PINATA_JWT to frontend/.env.local.' },
+      { error: 'IPFS uploads are not configured. Set PINATA_JWT as a server-only environment variable.' },
       { status: 503 },
     );
   }

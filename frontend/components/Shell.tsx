@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { mainnet } from 'wagmi/chains';
 import {
   ArrowUpRight,
   BookOpenText,
@@ -87,6 +88,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
       <div className="wallet-mark"><Sparkles size={32} aria-hidden="true"/></div><span className="section-kicker">WALLET CONNECTION</span>
       <h2>{address ? 'Wallet connected.' : 'Enter the Pegasus world.'}</h2>
       <p>{address ? address : 'Connect a browser wallet to create and trade tokens.'}</p>
+      {launchpadChain.id === mainnet.id && <p className="wallet-warning" role="alert">Ethereum Mainnet uses real funds. This protocol is unaudited; verify contract addresses and every transaction before signing.</p>}
       {wrongNetwork && <p className="wallet-warning" role="status">Switch your wallet to {launchpadChain.name} to continue.</p>}
       {!isConnected && <button className="wallet-choice" onClick={() => void connectWallet()} disabled={isConnecting}>
         <Wallet size={25} aria-hidden="true"/><div><b>{isConnecting ? 'Connecting…' : 'Browser wallet'}</b><small>MetaMask or another injected EVM wallet</small></div><ArrowUpRight size={17} aria-hidden="true"/>
