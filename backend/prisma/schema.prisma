@@ -33,15 +33,19 @@ model Project {
   burnShareBps Int
   exists Boolean @default(true)
   initialized Boolean @default(false)
+  graduated Boolean @default(false)
   createdBlock BigInt?
   createdTransactionHash String?
   initializedBlock BigInt?
+  graduatedBlock BigInt?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@unique([chainId, projectId])
   @@index([creator])
   @@index([tokenAddress])
   @@index([bondingCurveAddress])
+  @@index([chainId, createdBlock])
+  @@index([chainId, initialized, graduated])
 }
 
 model Trade {
@@ -57,7 +61,8 @@ model Trade {
   transactionHash String
   blockNumber BigInt
   logIndex Int
-  createdAt DateTime @default(now())  @@unique([chainId, transactionHash, logIndex])
+  createdAt DateTime @default(now())
+  @@unique([chainId, transactionHash, logIndex])
   @@index([chainId, blockNumber])
   @@index([tokenAddress, createdAt])
 }
@@ -73,7 +78,8 @@ model ChainEvent {
   transactionFrom String?
   projectId String?
   args Json
-  createdAt DateTime @default(now())  @@unique([chainId, transactionHash, logIndex])
+  createdAt DateTime @default(now())
+  @@unique([chainId, transactionHash, logIndex])
   @@index([chainId, blockNumber])
   @@index([contractAddress, eventName])
   @@index([projectId])
@@ -87,4 +93,23 @@ model IndexerState {
   updatedAt DateTime @updatedAt
 
   @@unique([chainId, indexerName])
+}
+
+model tokens {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  symbol      String
+  slug        String   @unique
+  address     String   @unique
+  chain       String   @default("hood")
+  buy_tax     Decimal  @default(1.0) @db.Decimal
+  sell_tax    Decimal  @default(1.0) @db.Decimal
+  rewards     Decimal  @default(50.0) @db.Decimal
+  description String
+  market_cap  String   @default("1.0K")
+  progress    Decimal  @default(0.0) @db.Decimal
+  avatar      String   @default("🥝")
+  created_at  DateTime @default(dbgenerated("timezone('utc'::text, now())")) @db.Timestamptz(6)
+
+  @@index([slug], map: "idx_tokens_slug")
 }

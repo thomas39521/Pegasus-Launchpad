@@ -1,2 +1,29 @@
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import Shell from '../../components/Shell'; export default function Docs(){return <Shell><main className="subpage docs"><div className="subhero compact"><span className="section-kicker">PEGASUS DOCUMENTATION</span><h1>Build with <span>Pegasus.</span></h1><p>Understand launch configuration, bonding curves, graduation, liquidity, vesting and permissions.</p></div><div className="docgrid">{['Getting Started','Creating a Token','Bonding Curves','Trading','Graduation','Liquidity','Presales','Allocation','Vesting','Permissions','Fees','Security'].map((x,i)=><article key={x}><span>0{i+1}</span><h3>{x}</h3><p>Learn how this part of the Pegasus launchpad works.</p><a href="#">Read guide <ArrowRight size={14} aria-hidden="true"/></a></article>)}</div></main></Shell>}
+import Shell from '../../components/Shell';
+import { guides } from '../../lib/docs';
+
+export default function Docs() {
+  return (
+    <Shell>
+      <main className="subpage docs">
+        <div className="subhero compact">
+          <span className="section-kicker">PEGASUS DOCUMENTATION</span>
+          <h1>Build with <span>Pegasus.</span></h1>
+          <p>Guides for the launchpad’s live Anvil flow, contracts, and features that are still demo-only.</p>
+        </div>
+        <div className="docgrid">
+          {guides.map((guide, index) => (
+            <article key={guide.slug}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <h3>{guide.title}</h3>
+              <p>{guide.summary}</p>
+              <small className="guide-status">{guide.status}</small>
+              <Link href={`/docs/${guide.slug}`}>Read guide <ArrowRight size={14} aria-hidden="true"/></Link>
+            </article>
+          ))}
+        </div>
+      </main>
+    </Shell>
+  );
+}

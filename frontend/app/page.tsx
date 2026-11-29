@@ -17,8 +17,7 @@ import {
   UsersRound,
 } from 'lucide-react';
 import Shell from '../components/Shell';
-import TokenCard from '../components/TokenCard';
-import { tokens } from '../lib/tokens';
+import ProjectGrid from '../components/ProjectGrid';
 
 const features = [
   { Icon: Scale, title: 'Fair Launch', description: 'Transparent token economics and visible graduation rules.' },
@@ -48,7 +47,7 @@ export default function Home() {
 
    <section className="trending" id="trending">
      <div className="section-head"><div><h2><Flame size={23} aria-hidden="true"/> Trending Tokens</h2></div><div className="tools"><Link href="/explore">View All <ArrowRight size={15} aria-hidden="true"/></Link></div></div>
-     <div className="grid">{tokens.map(token=><TokenCard token={token} key={token.symbol}/>)}</div>
+     <ProjectGrid limit={4}/>
    </section>
 
    <section className="feature-grid">

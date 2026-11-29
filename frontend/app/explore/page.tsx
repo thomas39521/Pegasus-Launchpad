@@ -3,14 +3,18 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import Shell from '../../components/Shell';
-import TokenCard from '../../components/TokenCard';
-import { tokens } from '../../lib/tokens';
+import ProjectGrid from '../../components/ProjectGrid';
+import type { ProjectStatus } from '../../components/ProjectGrid';
 
 export default function Explore() {
   const [query, setQuery] = useState('');
-  const filteredTokens = tokens.filter(token =>
-    `${token.name} ${token.symbol}`.toLowerCase().includes(query.toLowerCase())
-  );
+  const [status, setStatus] = useState<ProjectStatus>('all');
+  const filters: Array<{ label: string; value: ProjectStatus }> = [
+    { label: 'All launches', value: 'all' },
+    { label: 'Created', value: 'created' },
+    { label: 'Live', value: 'live' },
+    { label: 'Graduated', value: 'graduated' },
+  ];
 
   return (
     <Shell>
@@ -22,14 +26,9 @@ export default function Explore() {
           <label className="bigsearch"><Search size={19} aria-hidden="true"/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by token name or symbol..." /></label>
         </div>
         <div className="chiprow">
-          <button className="chip active">Trending</button>
-          <button className="chip">Newest</button>
-          <button className="chip">Near Graduation</button>
-          <button className="chip">Graduated</button>
+          {filters.map(filter => <button key={filter.value} className={`chip ${status === filter.value ? 'active' : ''}`} onClick={() => setStatus(filter.value)}>{filter.label}</button>)}
         </div>
-        <div className="grid">
-          {filteredTokens.map(token => <TokenCard token={token} key={token.symbol} />)}
-        </div>
+        <ProjectGrid query={query} status={status}/>
       </main>
     </Shell>
   );

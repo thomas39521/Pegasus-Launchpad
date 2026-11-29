@@ -1,15 +1,40 @@
-import { http, createConfig } from 'wagmi';
+import { defineChain, getAddress, http, isAddress } from 'viem';
+import type { Address } from 'viem';
+import { createConfig } from 'wagmi';
 import { injected } from 'wagmi/connectors';
 import { sepolia } from 'wagmi/chains';
 
-export const FACTORY_ADDRESS = (process.env.NEXT_PUBLIC_FACTORY_ADDRESS ?? '') as `0x${string}`;
-export const PAYMENT_TOKEN_ADDRESS = (process.env.NEXT_PUBLIC_PAYMENT_TOKEN_ADDRESS ?? '') as `0x${string}`;
+const configuredChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? sepolia.id);
+const anvilRpcUrl = process.env.NEXT_PUBLIC_RPC_URL || 'http://127.0.0.1:8545';
+const anvilChain = defineChain({
+  id: 31337,
+  name: 'Anvil Local',
+  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+  rpcUrls: { default: { http: [anvilRpcUrl] } },
+});
+
+export const launchpadChain = configuredChainId === 31337
+  ? anvilChain
+  : configuredChainId === sepolia.id
+    ? sepolia
+    : (() => { throw new Error(`Unsupported NEXT_PUBLIC_CHAIN_ID: ${configuredChainId}`); })();
+
+function readAddress(name: string, value: string | undefined): Address | undefined {
+  if (!value) return undefined;
+  if (!isAddress(value)) throw new Error(`${name} must be a valid EVM address.`);
+  return getAddress(value);
+}
+
+export const FACTORY_ADDRESS = readAddress('NEXT_PUBLIC_FACTORY_ADDRESS', process.env.NEXT_PUBLIC_FACTORY_ADDRESS);
+export const PAYMENT_TOKEN_ADDRESS = readAddress('NEXT_PUBLIC_PAYMENT_TOKEN_ADDRESS', process.env.NEXT_PUBLIC_PAYMENT_TOKEN_ADDRESS);
 
 export const wagmiConfig = createConfig({
-  chains: [sepolia],
+  ssr: true,
+  chains: configuredChainId === 31337 ? [anvilChain, sepolia] : [sepolia, anvilChain],
   connectors: [injected()],
   transports: {
-    [sepolia.id]: http(process.env.NEXT_PUBLIC_RPC_URL || undefined),
+    [sepolia.id]: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || undefined),
+    [anvilChain.id]: http(anvilRpcUrl),
   },
 });
 
@@ -48,6 +73,10 @@ export const factoryAbi = [
   {
     type:'function', name:'paymentToken', stateMutability:'view',
     inputs:[], outputs:[{name:'',type:'address'}]
+  },
+  {
+    type:'function', name:'projectCount', stateMutability:'view',
+    inputs:[], outputs:[{name:'',type:'uint256'}]
   },
   {
     type:'event', name:'ProjectCreated',
